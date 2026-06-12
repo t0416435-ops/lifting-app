@@ -1,5 +1,5 @@
 /* sw.js — ออฟไลน์ได้: เสิร์ฟจาก cache ก่อน แล้วอัปเดต cache เบื้องหลัง (stale-while-revalidate) */
-const CACHE = 'liftlog-v2';
+const CACHE = 'liftlog-v3';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './css/style.css',

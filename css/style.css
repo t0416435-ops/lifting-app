@@ -24,7 +24,7 @@ body{
   background:var(--bg);color:var(--text);
   font-family:"Anuphan",system-ui,sans-serif;line-height:1.5;
   -webkit-font-smoothing:antialiased;
-  padding-bottom:calc(72px + env(safe-area-inset-bottom));
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
 }
 .mono{font-family:"Space Grotesk",monospace;font-variant-numeric:tabular-nums}
 button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
@@ -35,6 +35,9 @@ input{font-family:inherit}
 .view.active{display:block}
 
 h1{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.pagehead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  min-height:36px;margin:2px 2px 14px}
+.pagehead .sub2{margin:0;flex-shrink:0}
 h2{font-size:18px;font-weight:700;margin-bottom:10px}
 h3{font-size:17px;font-weight:700}
 .sub2{color:var(--text-2);font-size:13.5px;margin-top:2px}
@@ -44,7 +47,10 @@ h3{font-size:17px;font-weight:700}
 /* ===== cards & buttons ===== */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
 .card+.card{margin-top:12px}
-.btn{font-weight:600;font-size:15px;border-radius:12px;padding:13px 18px;border:none;min-height:44px}
+.btn{font-weight:600;font-size:15px;border-radius:12px;padding:13px 18px;border:none;min-height:44px;
+  transition:transform .12s,opacity .12s}
+.btn:active,.swapbtn:active,.libcard:active,.ob-opt:active,.swapitem:active,
+.stepbtn:active,.numctl button:active{transform:scale(.96)}
 .btn.primary{background:var(--primary);color:var(--on-primary)}
 .btn.primary:active{background:var(--primary-strong)}
 .btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--border)}
@@ -56,19 +62,24 @@ h3{font-size:17px;font-weight:700}
 .chip{display:inline-block;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;
   padding:4px 11px;font-size:12px;color:var(--text-2);font-weight:600}
 
-/* ===== tab bar ===== */
+/* ===== tab bar (ความสูงคงที่ทุกหน้า) ===== */
 #tabbar{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--surface);
-  border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);z-index:50}
-#tabbar .tab{flex:1;background:none;border:none;padding:9px 0 7px;font-size:11.5px;font-weight:600;
-  color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px}
-#tabbar .tab .ic{font-size:20px;filter:grayscale(1);opacity:.6}
+  border-top:1px solid var(--border);height:calc(62px + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);z-index:50}
+#tabbar .tab{flex:1;background:none;border:none;padding:0;font-size:11px;font-weight:600;
+  color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+#tabbar .tab .ic{display:grid;place-items:center;width:24px;height:24px;flex-shrink:0}
+#tabbar .tab .ic svg{width:22px;height:22px}
 #tabbar .tab.active{color:var(--primary)}
-#tabbar .tab.active .ic{filter:none;opacity:1}
+#tabbar .tab.active::before{content:"";position:absolute;top:-1px;width:32px;height:3px;
+  border-radius:0 0 3px 3px;background:var(--primary)}
 
 /* ===== today / workout ===== */
 .hero{padding:20px 16px;border-radius:20px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow)}
 .hero .big-day{font-family:"Space Grotesk";font-weight:700;font-size:34px;letter-spacing:-.02em;margin:4px 0 2px}
 .streakrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.progress{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;border-radius:999px;background:var(--primary);transition:width .25s}
 
 .banner{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--border);
   border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13.5px}
@@ -88,18 +99,21 @@ h3{font-size:17px;font-weight:700}
   padding:8px 12px;font-size:12.5px;font-weight:600;min-height:40px}
 .exbody{margin-top:12px}
 
-.setrow{display:flex;align-items:center;gap:8px;padding:9px 10px;background:var(--surface-2);border-radius:12px;margin-bottom:8px}
+.setrow{display:flex;align-items:center;gap:6px;padding:8px;background:var(--surface-2);border-radius:12px;margin-bottom:8px}
 .setrow.done{outline:1.5px solid var(--good)}
-.setrow .n{width:26px;height:26px;border-radius:8px;background:var(--border);color:var(--text-2);
+.setrow .n{width:24px;height:24px;border-radius:8px;background:var(--border);color:var(--text-2);
   display:grid;place-items:center;font-family:"Space Grotesk";font-weight:700;font-size:13px;flex-shrink:0}
 .setrow.done .n{background:var(--good);color:var(--on-primary)}
+.ctlgrp{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ctlgrp .unit{font-size:10px;color:var(--muted);line-height:1}
 .numctl{display:flex;align-items:center;gap:2px}
-.numctl button{width:34px;height:38px;border:1px solid var(--border);background:var(--surface);border-radius:9px;
+.numctl button{width:30px;height:44px;border:1px solid var(--border);background:var(--surface);border-radius:9px;
   font-size:17px;font-family:"Space Grotesk";line-height:1}
-.numctl input{width:54px;height:38px;text-align:center;background:var(--surface);border:1px solid var(--border);
-  border-radius:9px;color:var(--text);font-family:"Space Grotesk";font-weight:600;font-size:15px}
-.numctl .unit{font-size:11px;color:var(--muted);margin-left:3px}
-.setrow .donebtn{margin-left:auto;width:42px;height:38px;border-radius:10px;border:2px solid var(--border);
+.numctl input{width:46px;height:44px;text-align:center;background:var(--surface);border:1px solid var(--border);
+  border-radius:9px;color:var(--text);font-family:"Space Grotesk";font-weight:600;font-size:15px;
+  -moz-appearance:textfield}
+.numctl input::-webkit-outer-spin-button,.numctl input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.setrow .donebtn{margin-left:auto;width:38px;height:44px;border-radius:10px;border:2px solid var(--border);
   background:transparent;color:var(--muted);font-size:16px;font-weight:700;flex-shrink:0}
 .setrow.done .donebtn{border-color:var(--good);color:var(--good)}
 .prevhint{font-size:11.5px;color:var(--muted);margin:-2px 0 8px 4px}
@@ -133,7 +147,9 @@ h3{font-size:17px;font-weight:700}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center}
 .modal[hidden]{display:none}
 .sheet{background:var(--surface);border:1px solid var(--border);border-radius:22px 22px 0 0;
-  padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:88vh;overflow-y:auto}
+  padding:14px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:88vh;overflow-y:auto}
+.sheet::before{content:"";display:block;width:38px;height:4px;border-radius:999px;
+  background:var(--border);margin:0 auto 14px}
 .sheet.tall{min-height:60vh}
 .restcenter{display:flex;justify-content:center;margin:18px 0 14px}
 .ring{border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--primary) 100%,var(--border) 0)}
@@ -191,6 +207,7 @@ h3{font-size:17px;font-weight:700}
 select.exsel{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
   padding:10px 12px;color:var(--text);font-size:14px;margin-bottom:8px}
 .bw-add{display:flex;gap:8px;margin-top:10px}
+.bw-add .btn{white-space:nowrap;flex-shrink:0}
 .bw-add input{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
   padding:11px 12px;color:var(--text);font-family:"Space Grotesk";font-size:15px}
 
@@ -243,5 +260,5 @@ select.exsel{width:100%;background:var(--surface-2);border:1px solid var(--borde
   background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:12px;
   padding:11px 18px;font-size:13.5px;font-weight:600;z-index:200;box-shadow:var(--shadow);max-width:90vw;text-align:center}
 
-@media(min-width:561px){ .modal{align-items:center} .sheet{border-radius:22px} }
+@media(min-width:561px){ .modal{align-items:center} .sheet{border-radius:22px;padding-top:20px} .sheet::before{display:none} }
 @media(prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }

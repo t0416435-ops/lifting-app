@@ -32,7 +32,15 @@ document.querySelectorAll('#tabbar .tab').forEach(b => b.onclick = () => {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   $('#view-' + b.dataset.view).classList.add('active');
   render(b.dataset.view);
+  window.scrollTo(0, 0);
 });
+
+function pagehead(title, sub){
+  return `<header class="pagehead"><h1>${title}</h1>${sub ? `<span class="sub2">${sub}</span>` : ''}</header>`;
+}
+function todayTH(){
+  return new Date().toLocaleDateString('th-TH', { weekday:'short', day:'numeric', month:'short' });
+}
 
 function render(view){
   if(view === 'today') renderToday();
@@ -59,6 +67,7 @@ function renderToday(){
     </div>`).join('');
 
   v.innerHTML = `
+    ${pagehead('วันนี้', todayTH())}
     <div class="hero">
       <div class="eyebrow">โปรแกรมวันนี้ · Full-body</div>
       <div class="big-day">วัน ${DAY_LABELS[dayIdx]}</div>
@@ -109,10 +118,12 @@ function startSession(dayIdx){
 
 function renderSession(v){
   v.innerHTML = `
+    ${pagehead('วันนี้', todayTH())}
     <div class="hero">
       <div class="eyebrow">กำลังเล่น · วัน ${active.dayLabel}</div>
       <div class="big-day mono">${doneSetCount()}/${totalSetCount()} เซ็ต</div>
-      <p class="sub2">จดทุกเซ็ต แล้วเลื่อนแถบบอกความหนักท้ายแต่ละท่า</p>
+      <div class="progress"><i id="sess-prog" style="width:${totalSetCount() ? Math.round(doneSetCount()/totalSetCount()*100) : 0}%"></i></div>
+      <p class="sub2" style="margin-top:8px">จดทุกเซ็ต แล้วเลื่อนแถบบอกความหนักท้ายแต่ละท่า</p>
     </div>
     <div id="session-list"></div>
     <div class="btnrow">
@@ -159,18 +170,16 @@ function sessionCard(log, ei){
 }
 
 function setRow(ex, s, ei, si){
+  const ctl = (f, val, unit, mode, step, lbl) => `<div class="ctlgrp"><span class="unit">${unit}</span>
+    <div class="numctl">
+      <button data-k="-1" data-ei="${ei}" data-si="${si}" data-f="${f}" aria-label="ลด${lbl}">−</button>
+      <input type="number" inputmode="${mode}" step="${step}" value="${val}" data-ei="${ei}" data-si="${si}" data-f="${f}">
+      <button data-k="1" data-ei="${ei}" data-si="${si}" data-f="${f}" aria-label="เพิ่ม${lbl}">+</button>
+    </div></div>`;
   return `<div class="setrow ${s.done?'done':''}" id="sr-${ei}-${si}">
     <div class="n">${si+1}</div>
-    ${ex.weighted ? `<div class="numctl">
-      <button data-k="-1" data-ei="${ei}" data-si="${si}" data-f="kg" aria-label="ลดน้ำหนัก">−</button>
-      <input type="number" inputmode="decimal" step="0.25" value="${s.kg}" data-ei="${ei}" data-si="${si}" data-f="kg">
-      <button data-k="1" data-ei="${ei}" data-si="${si}" data-f="kg" aria-label="เพิ่มน้ำหนัก">+</button>
-      <span class="unit">kg</span></div>` : ''}
-    <div class="numctl">
-      <button data-k="-1" data-ei="${ei}" data-si="${si}" data-f="reps" aria-label="ลดจำนวนครั้ง">−</button>
-      <input type="number" inputmode="numeric" step="1" value="${s.reps}" data-ei="${ei}" data-si="${si}" data-f="reps">
-      <button data-k="1" data-ei="${ei}" data-si="${si}" data-f="reps" aria-label="เพิ่มจำนวนครั้ง">+</button>
-      <span class="unit">ครั้ง</span></div>
+    ${ex.weighted ? ctl('kg', s.kg, 'kg', 'decimal', '0.25', 'น้ำหนัก') : ''}
+    ${ctl('reps', s.reps, 'ครั้ง', 'numeric', '1', 'จำนวนครั้ง')}
     <button class="donebtn" data-done="${ei}-${si}" aria-label="เสร็จเซ็ตนี้">✓</button>
   </div>`;
 }
@@ -252,6 +261,8 @@ function persistDraft(){ DB.draft = active; save(); }
 function updateSessionHeader(){
   const el = document.querySelector('#view-today .big-day');
   if(el) el.textContent = `${doneSetCount()}/${totalSetCount()} เซ็ต`;
+  const bar = document.querySelector('#sess-prog');
+  if(bar) bar.style.width = (totalSetCount() ? Math.round(doneSetCount()/totalSetCount()*100) : 0) + '%';
 }
 
 function finishSession(){
@@ -302,7 +313,7 @@ function openExDetail(id){
   const ex = getEx(id);
   $('#ex-detail').innerHTML = `
     <div class="exdet">
-      <h3>${ex.name} <span style="font-weight:400;color:var(--muted);font-size:13px">${ex.en}</span></h3>
+      <h3>${ex.name} <span style="font-weight:400;color:var(--muted);font-size:13px">${ex.th}</span></h3>
       <p class="sub2">${CAT_TH[ex.cat]} · ${ex.equip.length ? ex.equip.map(t=>EQUIP_TH[t]).join(' + ') : 'ไม่ใช้อุปกรณ์'}</p>
       <div style="margin-top:12px">${muscleSVG(ex.primary, ex.secondary)}</div>
       <div class="legend">
@@ -325,9 +336,8 @@ let libCat = 'all', libQ = '';
 function renderLibrary(){
   const v = $('#view-library');
   v.innerHTML = `
-    <h1>คลังท่า</h1>
-    <p class="sub2" style="margin-bottom:12px">ทั้งหมด ${EXERCISES.length} ท่า · ท่าที่จางคือยังไม่มีอุปกรณ์</p>
-    <div class="searchbar"><input id="lib-q" placeholder="ค้นหาท่า…" value="${libQ}"></div>
+    ${pagehead('คลังท่า', EXERCISES.length + ' ท่า · ท่าจาง = ขาดอุปกรณ์')}
+    <div class="searchbar"><input id="lib-q" type="search" placeholder="ค้นหาท่า (ไทย/อังกฤษ)…" value="${libQ}"></div>
     <div class="catchips" id="lib-cats">
       <button data-c="all" class="${libCat==='all'?'on':''}">ทั้งหมด</button>
       ${CAT_ORDER.map(c=>`<button data-c="${c}" class="${libCat===c?'on':''}">${CAT_TH[c].split(' ')[0]}</button>`).join('')}
@@ -346,7 +356,7 @@ function paintLib(){
   const q = libQ.trim().toLowerCase();
   const list = EXERCISES.filter(e =>
     (libCat === 'all' || e.cat === libCat) &&
-    (!q || e.name.includes(q) || e.en.toLowerCase().includes(q)));
+    (!q || e.name.toLowerCase().includes(q) || (e.th || '').includes(libQ.trim())));
   $('#lib-grid').innerHTML = list.map(e => `
     <button class="libcard ${equipOK(e,eq)?'':'unavail'}" data-ex="${e.id}">
       ${muscleSVG(e.primary, e.secondary)}
@@ -368,8 +378,8 @@ function renderStats(){
   const hasKey = !!(DB.settings.apiKey || '').trim();
   const hasData = DB.sessions.some(s => s.completed);
   v.innerHTML = `
-    <h1>สถิติ</h1>
-    <div class="statgrid" style="margin-top:12px">
+    ${pagehead('สถิติ', total + ' เซสชันสะสม')}
+    <div class="statgrid">
       <div class="statbox"><div class="v mono">${wk}/${DB.settings.daysPerWeek}</div><div class="l">สัปดาห์นี้ (วัน)</div></div>
       <div class="statbox"><div class="v mono">${total}</div><div class="l">เซสชันทั้งหมด</div></div>
     </div>
@@ -450,9 +460,8 @@ function renderSettings(){
   const v = $('#view-settings');
   const st = DB.settings, eq = st.equipment;
   v.innerHTML = `
-    <h1>ตั้งค่า</h1>
-
-    <div class="section-label">โปรแกรม</div>
+    ${pagehead('ตั้งค่า', 'โปรแกรม · อุปกรณ์ · ข้อมูล')}
+    <div class="section-label" style="margin-top:0">โปรแกรม</div>
     <div class="card setlist">
       <div class="row"><label>วันเล่น/สัปดาห์</label>
         <div class="seg" id="seg-days">${[2,3,4].map(d=>`<button data-d="${d}" class="${st.daysPerWeek===d?'on':''}">${d}</button>`).join('')}</div></div>
