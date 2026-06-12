@@ -21,13 +21,16 @@ function load(){
   try{
     const raw = localStorage.getItem(STORE_KEY);
     if(!raw) return structuredClone(DEFAULT_DATA);
-    const d = JSON.parse(raw);
-    // เติม field ที่ขาดถ้า schema เปลี่ยน
-    return Object.assign(structuredClone(DEFAULT_DATA), d, {
-      settings: Object.assign(structuredClone(DEFAULT_DATA.settings), d.settings || {},
-        { equipment: Object.assign(structuredClone(DEFAULT_DATA.settings.equipment), (d.settings||{}).equipment || {}) })
-    });
+    return mergeWithDefaults(JSON.parse(raw));
   }catch(e){ return structuredClone(DEFAULT_DATA); }
+}
+
+// เติม field ที่ขาดถ้า schema เปลี่ยน (ใช้ทั้งตอน load และ import)
+function mergeWithDefaults(d){
+  return Object.assign(structuredClone(DEFAULT_DATA), d, {
+    settings: Object.assign(structuredClone(DEFAULT_DATA.settings), d.settings || {},
+      { equipment: Object.assign(structuredClone(DEFAULT_DATA.settings.equipment), (d.settings||{}).equipment || {}) })
+  });
 }
 
 function save(){
@@ -55,7 +58,7 @@ function importData(file, cb){
     try{
       const d = JSON.parse(r.result);
       if(!d.settings || !Array.isArray(d.sessions)) throw new Error('bad');
-      DB = Object.assign(structuredClone(DEFAULT_DATA), d);
+      DB = mergeWithDefaults(d);
       save(); cb(true);
     }catch(e){ cb(false); }
   };

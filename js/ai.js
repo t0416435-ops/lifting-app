@@ -13,8 +13,11 @@ const AI_SYSTEM = `คุณคือโค้ชเวทเทรนนิ่�
 async function callClaude(userPrompt, maxTokens){
   const key = (DB.settings.apiKey || '').trim();
   if(!key) throw Object.assign(new Error('no_key'), { kind:'no_key' });
+  const ctl = new AbortController();
+  const tm = setTimeout(() => ctl.abort(), 90000);
   const r = await fetch(AI_ENDPOINT, {
     method:'POST',
+    signal: ctl.signal,
     headers:{
       'content-type':'application/json',
       'x-api-key': key,
@@ -27,7 +30,7 @@ async function callClaude(userPrompt, maxTokens){
       system: AI_SYSTEM,
       messages: [{ role:'user', content: userPrompt }]
     })
-  });
+  }).finally(() => clearTimeout(tm));
   if(!r.ok){
     let body = {};
     try{ body = await r.json(); }catch(_){}
@@ -153,6 +156,7 @@ function buildSuggestPlanPrompt(){
 /* ---------- แปลข้อผิดพลาดเป็นไทย ---------- */
 function aiErrorMessage(err){
   if(err.kind === 'no_key') return 'ยังไม่ได้ใส่ Anthropic API key — เลื่อนลงไปที่ "AI โค้ช (เฟส 2)" ในตั้งค่า แล้ววางคีย์ก่อน';
+  if(err.name === 'AbortError') return 'รอนานเกินไป (90 วิ) — ลองใหม่อีกครั้ง';
   if(err.status === 401) return 'API key ไม่ถูกต้อง — เช็คอีกครั้งในตั้งค่า';
   if(err.status === 403) return 'คีย์นี้ไม่มีสิทธิ์เรียกโมเดล — ตรวจสอบสิทธิ์ที่ console.anthropic.com';
   if(err.status === 429) return 'ส่งคำขอบ่อยเกิน หรือโควต้าหมด รอสักครู่แล้วลองใหม่';
@@ -176,11 +180,12 @@ async function runAi(kind){
   }
   _aiBusy = true;
   openAiModal(title, '', true);
+  const closedMidway = () => document.getElementById('modal-ai').hidden;
   try{
     const text = await callClaude(prompt, 1200);
-    openAiModal(title, text || '(ไม่มีคำตอบ)', false);
+    if(!closedMidway()) openAiModal(title, text || '(ไม่มีคำตอบ)', false);
   }catch(err){
-    openAiModal(title, aiErrorMessage(err), false);
+    if(!closedMidway()) openAiModal(title, aiErrorMessage(err), false);
   }finally{
     _aiBusy = false;
   }
