@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1A19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>LiftLog — เวทมือใหม่</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main id="app">
+  <section id="view-today" class="view active"></section>
+  <section id="view-library" class="view"></section>
+  <section id="view-stats" class="view"></section>
+  <section id="view-settings" class="view"></section>
+</main>
+
+<nav id="tabbar">
+  <button class="tab active" data-view="today"><span class="ic">🏋️</span>วันนี้</button>
+  <button class="tab" data-view="library"><span class="ic">📚</span>คลังท่า</button>
+  <button class="tab" data-view="stats"><span class="ic">📈</span>สถิติ</button>
+  <button class="tab" data-view="settings"><span class="ic">⚙️</span>ตั้งค่า</button>
+</nav>
+
+<!-- โมดัลพักระหว่างเซ็ต -->
+<div id="modal-rest" class="modal" hidden>
+  <div class="sheet">
+    <h3>พักระหว่างเซ็ต</h3>
+    <p class="sub2">ปรับเวลาได้ตามใจ แล้วกดเริ่มเมื่อพร้อม</p>
+    <div class="restcenter">
+      <div class="ring big" id="rest-ring"><i class="mono" id="rest-display">1:00</i></div>
+    </div>
+    <div class="restctl">
+      <button class="stepbtn" id="rest-minus" aria-label="ลด 15 วินาที">−</button>
+      <div class="presets" id="rest-presets">
+        <button data-s="30">30วิ</button><button data-s="45">45วิ</button>
+        <button data-s="60">60วิ</button><button data-s="90">90วิ</button>
+      </div>
+      <button class="stepbtn" id="rest-plus" aria-label="เพิ่ม 15 วินาที">+</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" id="rest-skip">ข้ามพัก</button>
+      <button class="btn primary grow" id="rest-start">เริ่มพัก</button>
+    </div>
+  </div>
+</div>
+
+<!-- โมดัลสลับท่า -->
+<div id="modal-swap" class="modal" hidden>
+  <div class="sheet">
+    <h3>สลับท่า</h3>
+    <p class="sub2" id="swap-sub"></p>
+    <div id="swap-list" class="swaplist"></div>
+    <button class="btn ghost full" data-close>ปิด</button>
+  </div>
+</div>
+
+<!-- โมดัลรายละเอียดท่า -->
+<div id="modal-ex" class="modal" hidden>
+  <div class="sheet tall" id="ex-detail"></div>
+</div>
+
+<!-- Onboarding -->
+<div id="modal-onboard" class="modal" hidden>
+  <div class="sheet tall" id="onboard-body"></div>
+</div>
+
+<!-- โมดัล AI โค้ช -->
+<div id="modal-ai" class="modal" hidden>
+  <div class="sheet tall">
+    <h3 id="ai-title">AI โค้ช</h3>
+    <div id="ai-body" class="aibody"></div>
+    <div class="btnrow">
+      <button class="btn ghost grow" id="ai-copy">คัดลอก</button>
+      <button class="btn primary grow" data-close>ปิด</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script src="js/storage.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/program.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/app.js"></script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
